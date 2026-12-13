@@ -1,0 +1,18 @@
+{
+  "name": "SIGAP - Sistem Informasi Gudang dan Persediaan",
+  "short_name": "SIGAP",
+  "description": "Gudang dan persediaan Instalasi SIM RS RSUD Kertosono",
+  "lang": "id",
+  "start_url": "./?buka=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fa",
+  "theme_color": "#0B3A75",
+  "icons": [
+    { "src": "sigap-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "sigap-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "sigap-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "sigap-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

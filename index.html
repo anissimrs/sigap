@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIGAP - RSUD Kertosono</title>
+<meta name="description" content="SIGAP - Sistem Informasi Gudang dan Persediaan, Instalasi SIM RS RSUD Kertosono">
+<meta name="theme-color" content="#0B3A75">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="sigap-32.png">
+<link rel="apple-touch-icon" href="sigap-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SIGAP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+  /* =====================================================================
+   * SATU-SATUNYA YANG PERLU DIUBAH:
+   * tempel alamat aplikasi SIGAP (berakhiran /exec) di antara tanda kutip.
+   * Alamat ada di spreadsheet: menu SIGAP > Tampilkan URL aplikasi.
+   * ===================================================================== */
+  var URL_SIGAP = 'TEMPEL_URL_APLIKASI_DI_SINI';
+</script>
+<style>
+  :root{--navy:#0B3A75;--teal:#12A594;--muted:#5d6b82}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#17233a;background:#f3f6fa}
+  .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+  img.logo{width:112px;height:112px;border-radius:24px;box-shadow:0 6px 18px rgba(16,35,70,.15);background:#fff}
+  h1{margin:18px 0 4px;color:var(--navy);font-size:1.8rem;letter-spacing:.02em}
+  p{margin:4px 0;color:var(--muted)}
+  .instansi{color:var(--teal);font-weight:700}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 26px;margin-top:22px;border:0;border-radius:12px;
+    background:var(--navy);color:#fff;font-size:1.05rem;font-weight:700;text-decoration:none;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy);margin-top:12px}
+  .card{max-width:440px;margin-top:26px;padding:16px 18px;background:#fff;border:1px solid #dfe5ee;border-radius:14px;text-align:left;font-size:.95rem}
+  .card b{color:var(--navy)}
+  .card ol{margin:8px 0 0;padding-left:20px} .card li{margin:4px 0}
+  .muat{display:none;margin-top:22px;color:var(--muted)}
+  .spin{width:34px;height:34px;margin:0 auto 10px;border:4px solid #dfe5ee;border-top-color:var(--navy);border-radius:50%;animation:p 0.9s linear infinite}
+  @keyframes p{to{transform:rotate(360deg)}}
+  .err{color:#c62828;font-weight:600}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="sigap-512.png" alt="Logo SIGAP">
+  <h1>SIGAP</h1>
+  <p>Sistem Informasi Gudang dan Persediaan</p>
+  <p class="instansi">RSUD Kertosono</p>
+
+  <div class="muat" id="muat"><div class="spin"></div>Membuka SIGAP...</div>
+
+  <a class="btn" id="buka" href="#">Buka SIGAP</a>
+  <button class="btn ghost hidden" id="pasang" type="button">Pasang di perangkat ini</button>
+  <p class="err hidden" id="belum">Alamat aplikasi belum diisi. Edit file index.html: isi URL_SIGAP dengan alamat aplikasi (berakhiran /exec).</p>
+
+  <div class="card" id="petunjuk">
+    <b>Pasang ikon SIGAP di layar utama</b>
+    <ol>
+      <li><b>HP Android (Chrome):</b> ketuk menu <b>⋮</b> → <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li>
+      <li><b>iPhone (Safari):</b> ketuk <b>Bagikan</b> (kotak dengan panah ke atas) → <b>Tambah ke Layar Utama</b>.</li>
+      <li><b>Komputer (Chrome/Edge):</b> klik ikon <b>Instal</b> di ujung kanan kolom alamat, atau menu <b>⋮</b> → <b>Simpan dan bagikan</b> → <b>Instal halaman sebagai aplikasi</b>.</li>
+    </ol>
+    <p style="margin-top:8px">Setelah terpasang, ketuk ikon <b>SIGAP</b> dan aplikasi langsung terbuka.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var siap = /^https:\/\/script\.google\.com\/.+\/exec/.test(URL_SIGAP);
+  var tombol = document.getElementById('buka');
+  if (siap) tombol.href = URL_SIGAP;
+  else { tombol.classList.add('hidden'); document.getElementById('belum').classList.remove('hidden'); }
+
+  // Dibuka dari ikon yang sudah terpasang (atau ?buka=1): langsung masuk ke aplikasi.
+  var dariIkon = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true ||
+    /[?&]buka=1\b/.test(location.search);
+  if (siap && dariIkon) {
+    document.getElementById('muat').style.display = 'block';
+    document.getElementById('petunjuk').classList.add('hidden');
+    tombol.classList.add('hidden');
+    location.replace(URL_SIGAP);
+    // Cadangan bila perpindahan halaman tertahan
+    setTimeout(function () { tombol.classList.remove('hidden'); }, 4000);
+  }
+
+  // Tombol "Pasang" (Chrome/Edge di Android & komputer)
+  var tunda = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); tunda = e;
+    document.getElementById('pasang').classList.remove('hidden');
+  });
+  document.getElementById('pasang').onclick = function () {
+    if (!tunda) return;
+    tunda.prompt();
+    tunda.userChoice.then(function () { tunda = null; document.getElementById('pasang').classList.add('hidden'); });
+  };
+  window.addEventListener('appinstalled', function () { document.getElementById('pasang').classList.add('hidden'); });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+})();
+</script>
+</body>
+</html>
